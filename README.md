@@ -1,98 +1,85 @@
-# python_project
-BANKING MANAGMENT SYSTEM
+# Online Banking System
 
-# Online Banking System 
+An educational Django banking simulator demonstrating authenticated account management, transactional balance updates and scheduled interest processing.
 
-This is an Online Banking Concept created using Django Web Framework.
-
+> Simulation only. Do not use real funds or personal customer data.
 
 ## Features
+- Email-based registration and authentication
+- Savings and current account types
+- Deposits and withdrawals with balance and amount validation
+- Account-scoped transaction history and date filtering
+- Scheduled interest using Celery and Redis
+- Atomic database updates and environment-based configuration
+- Optional PostgreSQL database
 
-* Create Bank Account.
-* Deposit & Withdraw Money
-* Bank Account Type Support (e.g. Current Account, Savings Account)
-* Interest calculation depending on the Bank Account type
-* Transaction report with a date range filter 
-* See balance after every transaction in the Transaction Report
-* Calculate Monthly Interest Using Celery Scheduled tasks
-* More efficient and accurate interest calculation and balance update
-* Ability to add Minimum and Maximum Transaction amount restriction
-* Modern UI with Tailwind CSS
+## Architecture
 
+Browser → Django views/forms → Django ORM → SQLite or PostgreSQL
 
-## Prerequisites
+Celery Beat → Redis → Celery worker → interest transactions
 
-Be sure you have the following installed on your development machine:
+## Local development
 
-+ Python >= 3.7
-+ Redis Server
-+ Git
-+ pip
-+ Virtualenv (virtualenvwrapper is recommended)
+Use Python 3.12 and Git. Redis is required for scheduled tasks.
 
-## Requirements
-
-+ celery==4.4.7
-+ Django==3.2
-+ django-celery-beat==2.0.0
-+ python-dateutil==2.8.1
-+ redis==3.5.3
-
-## Install Redis Server
-
-[Redis Quick Start](https://redis.io/topics/quickstart)
-
-Run Redis server
 ```bash
-redis-server
-```
-
-## Project Installation
-
-To setup a local development environment:
-
-Create a virtual environment in which to install Python pip packages. With [virtualenv](https://pypi.python.org/pypi/virtualenv),
-```bash
-virtualenv venv            # create a virtualenv
-source venv/bin/activate   # activate the Python virtualenv 
-```
-
-or with [virtualenvwrapper](http://virtualenvwrapper.readthedocs.org/en/latest/),
-```bash
-mkvirtualenv -p python3 {{project_name}}   # create and activate environment
-workon {{project_name}}   # reactivate existing environment
-```
-
-Clone GitHub Project,
-```bash
-https://github.com/KRISHBHADWAL/python_project.git
-cd banking-system
-```
-
-Install development dependencies,
-```bash
+git clone https://github.com/KRISHBHADWAL/python_project.git
+cd python_project/banking-system
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-Migrate Database,
-```bash
+export DJANGO_DEBUG=1
+export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
 python manage.py migrate
-```
-
-Run the web application locally,
-```bash
-python manage.py runserver # 127.0.0.1:8000
-```
-
-Create Superuser,
-```bash
 python manage.py createsuperuser
+python manage.py runserver
 ```
 
-Run Celery
-(Different Terminal Window with Virtual Environment Activated)
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and set environment variables using `$env:DJANGO_DEBUG="1"` and `$env:DJANGO_SECRET_KEY="your-generated-secret"`.
+
+Open http://127.0.0.1:8000. Create account types in the Django admin before registering users.
+
+## Background processing
+
+Start Redis and run these in separate terminals with the same environment:
+
 ```bash
 celery -A banking_system worker -l info
-
 celery -A banking_system beat -l info
 ```
+
+## Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| DJANGO_SECRET_KEY | Required random secret |
+| DJANGO_DEBUG | Set to 1 for local development only |
+| DJANGO_ALLOWED_HOSTS | Comma-separated hosts |
+| POSTGRES_DB | Enables PostgreSQL when set |
+| POSTGRES_USER / POSTGRES_PASSWORD | Database credentials |
+| POSTGRES_HOST / POSTGRES_PORT | Database endpoint |
+| CELERY_BROKER_URL | Redis broker |
+| CELERY_RESULT_BACKEND | Redis result backend |
+
+SQLite is intended for local demonstrations; PostgreSQL is recommended for concurrent transaction testing.
+
+## Verification
+
+```bash
+python manage.py check
+python manage.py test
+```
+
+The dependency upgrade requires regression testing before deployment. See SECURITY.md in the application directory for limitations. Rotate any previously committed secrets.
+
+## Roadmap
+
+- Account-to-account transfers and double-entry ledger
+- Idempotency and reconciliation
+- Downloadable statements and dashboard analytics
+- Multi-factor authentication and expanded concurrency tests
+
+## Attribution
+
+Based on the original [banking-system](https://github.com/saadmk11/banking-system) project. Retain upstream notices and applicable licensing.
